@@ -36,7 +36,28 @@ const importedPreset = {
 
 test.beforeEach(async ({ page }) => {
   await installWebMidiMock(page);
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/configurator", { waitUntil: "networkidle" });
+});
+
+test("serves the exported app and assets under the mixer subdirectory", async ({ page, request }) => {
+  await expect(page).toHaveURL(/\/configurator\/$/);
+  const resources = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map(({ name }) => new URL(name).pathname),
+  );
+  expect(resources.some(path => path.endsWith(".woff2"))).toBe(true);
+  expect(resources.some(path => path.endsWith(".css"))).toBe(true);
+  expect(resources.filter(path => !path.startsWith("/configurator/"))).toEqual([]);
+  const logo = page.locator(".brand-mark-image");
+  await expect(logo).toHaveAttribute("src", "/configurator/JUMBLEQ-Icon.png");
+  expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/configurator/favicon.svg");
+  const preview = new URL("/configurator/og.png", process.env.SITE_URL ?? "https://mixer.jumbleq.io");
+  for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    await expect(page.locator(selector)).toHaveAttribute("content", preview.href);
+  }
+  for (const path of ["/configurator/favicon.svg", preview.pathname]) {
+    expect((await request.get(path)).ok()).toBe(true);
+  }
 });
 
 test("shows the verified iPad MIDIWeb Browser guidance", async ({ page }) => {
@@ -48,6 +69,7 @@ test("shows the verified iPad MIDIWeb Browser guidance", async ({ page }) => {
     "https://apps.apple.com/jp/app/midiweb-browser/id6757226617?l=en-US",
   );
   await expect(page.getByText("Connection and MIDI communication are verified on iPadOS 26.5.")).toBeVisible();
+  await expect(page.getByText(/open https:\/\/mixer\.jumbleq\.io\/configurator\//)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Firmware update" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Firmware update guide" })).toHaveAttribute(
     "href",
