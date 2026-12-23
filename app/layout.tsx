@@ -1,25 +1,37 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { basePath, siteOrigin } from "../site.mjs";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistSans = localFont({
+  src: "./fonts/geist-latin.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+});
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+});
+
+const icon = `${basePath}/favicon.svg`;
+const preview = `${basePath}/og.png`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.SITE_URL ?? siteOrigin),
   title: "JUMBLEQ Configurator",
   description: "Configure routing, controls, and channel-fader response for JUMBLEQ.",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon, shortcut: icon },
   openGraph: {
     title: "JUMBLEQ Configurator",
     description: "Shape routing, controls, and channel-fader response from any supported device.",
-    images: [{ url: "/og.png", width: 1732, height: 909, alt: "JUMBLEQ Configurator" }],
+    images: [{ url: preview, width: 1732, height: 909, alt: "JUMBLEQ Configurator" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "JUMBLEQ Configurator",
     description: "Shape routing, controls, and channel-fader response from any supported device.",
-    images: ["/og.png"],
+    images: [preview],
   },
 };
 
